@@ -27,6 +27,7 @@ def fresh_store(tmp_path):
 
         names = [
             "athlete", "award", "certificate", "contingency", "equipment",
+            "equipment_item", "equipment_requirement", "equipment_transfer",
             "legacy", "match_slot", "media_broadcast", "protest", "ranking",
             "referee", "score_entry", "sport_event", "summary", "team_roster",
             "timeline", "venue_plan", "volunteer",

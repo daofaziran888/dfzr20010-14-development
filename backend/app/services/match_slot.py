@@ -89,11 +89,20 @@ class MatchSlotService(BaseModuleService):
                     if not ok:
                         return f"器材未就绪：{'; '.join(not_ready)}"
 
+            # 5. 场次器材调拨单查验：必须存在覆盖本场且齐套的有效调拨单
+            from app.services.equipment_transfer import transfer_service
+            equipment_status = transfer_service.match_equipment_status(entry_id)
+            if equipment_status.get("有器材清单") and not equipment_status.get("可发布"):
+                return f"器材调拨未齐套：{equipment_status.get('提示')}"
+
         return None
 
     def _cross_action_post(self, entry_id: int, action: str, entry: dict[str, Any],
                            old_status: str) -> None:
         if action == "发布赛程":
+            # 发布成功后关联调拨单转为已占用，保留实际调拨数量
+            from app.services.equipment_transfer import transfer_service
+            transfer_service.mark_published_for_match(entry_id)
             # Trigger timeline snapshot update
             timeline_nodes = list(store.rows("timeline"))
             event_name = (entry.get("所属赛项") or "").strip()
